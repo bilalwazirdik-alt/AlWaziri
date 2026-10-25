@@ -1,0 +1,25 @@
+name: Unpack AlWaziri ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check ZIP file
+        run: |
+          ls -la
+          unzip -l alwaziri.zip
+
+      - name: Extract project files
+        run: |
+          mkdir extracted
+          unzip -o alwaziri.zip -d extracted
+          find extracted -maxdepth 3 -type f | head -100

@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AlWaziri</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#14102b;--surf:#1f1a44;--tx:#f7f3ea;--mut:#b9b3d1;--line:rgba(255,255,255,.14);--gold:#f2b84b;--teal:#2ec4b6;--rose:#ff5d73;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6efe0;--surf:#fffaf0;--tx:#1d1740;--mut:#6b6488;--line:rgba(20,16,43,.14);color-scheme:light}}
+:root[data-theme="dark"]{--bg:#14102b;--surf:#1f1a44;--tx:#f7f3ea;--mut:#b9b3d1;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:400 15px/1.45 Tajawal,system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+#main{position:relative;flex:1;min-height:0}
+.view{position:absolute;inset:0;overflow:auto}
+.pad{padding:68px 16px 16px}
+h1,h2,h3,.brand{font-family:"Reem Kufi",Tajawal,system-ui,sans-serif;font-weight:700}
+nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding:6px 4px}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);padding:4px 0}
+nav button.on{color:var(--tx)}nav button.on .ic{stroke:var(--gold)}
+nav .mk{width:46px;height:32px;border-radius:10px;background:linear-gradient(90deg,var(--teal),var(--gold));display:grid;place-items:center;color:#14102b;margin:2px 0}
+.top{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;justify-content:center;gap:22px;padding:14px 0 28px;background:linear-gradient(rgba(0,0,0,.5),transparent);color:#fff}
+.top button{font:700 17px "Reem Kufi",Tajawal,sans-serif;opacity:.6;padding-bottom:3px;border-bottom:2px solid transparent}
+.top button.on{opacity:1;border-color:var(--gold)}
+.feed{scroll-snap-type:y mandatory;overflow-y:scroll;scrollbar-width:none}
+.clip{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;color:#fff;user-select:none}
+.art{position:absolute;inset:0;background:radial-gradient(circle at 25% 20%,var(--a),transparent 55%),radial-gradient(circle at 80% 85%,var(--b),transparent 55%),linear-gradient(160deg,#1f1a44,#0e0b22)}
+.art::after{content:"";position:absolute;inset:0;opacity:.16;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 4l8 14 14-8-2 16 16 2-8 14 8 14-16 2 2 16-14-8-8 14-8-14-14 8 2-16-16-2 8-14-8-14 16-2-2-16 14 8z' fill='none' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E");animation:drift 24s linear infinite}
+.paused .art::after{animation-play-state:paused}
+@keyframes drift{to{background-position:80px 160px}}
+.clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.shade{position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.65))}
+.meta{position:absolute;left:14px;right:84px;bottom:18px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.meta p{margin:4px 0 6px}.snd{font-size:13px;opacity:.9}
+.rail{position:absolute;right:8px;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.rail button{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#fff;gap:2px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.rail .ic{width:34px;height:34px;transition:transform .15s}
+.rail button:active .ic{transform:scale(.82)}
+.rail .on .ic{fill:var(--rose);stroke:var(--rose);animation:pop .35s}
+.rail .sv.on .ic{fill:var(--gold);stroke:var(--gold)}
+@keyframes pop{50%{transform:scale(1.35)}}
+.av{position:relative;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--teal));border:2px solid #fff;font:700 20px "Reem Kufi",sans-serif;display:grid!important;place-items:center;margin-bottom:8px;color:#14102b!important}
+.av i{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:var(--rose);color:#fff;font:700 14px/20px sans-serif;font-style:normal;text-align:center}
+.prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2)}
+.prog i{display:block;height:100%;width:0;background:var(--gold);animation:fill 14s linear infinite;animation-play-state:paused}
+.active:not(.paused) .prog i{animation-play-state:running}
+@keyframes fill{to{width:100%}}
+.burst{position:fixed;font-size:84px;pointer-events:none;transform:translate(-50%,-50%);animation:burst .75s ease-out forwards;z-index:40;color:var(--rose)}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}60%{transform:translate(-50%,-90%) scale(1.2);opacity:1}100%{transform:translate(-50%,-140%) scale(1);opacity:0}}
+.empty{display:grid;place-items:center;height:100%;text-align:center;padding:30px;color:var(--mut)}
+.empty h2{color:var(--tx);margin-bottom:6px}
+.btn{background:linear-gradient(90deg,var(--teal),var(--gold));color:#14102b;font-weight:700;padding:10px 18px;border-radius:12px}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--tx)}
+.btn.danger{background:var(--rose);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.card{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;color:#fff;text-align:left;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;--a:var(--gold);--b:var(--rose)}
+.card .art{border-radius:inherit}.card>*:not(.art){position:relative}
+.badge{background:var(--rose);color:#fff;font:700 11px sans-serif;padding:2px 7px;border-radius:6px}
+.card .badge{position:absolute;top:8px;left:8px}.card small{opacity:.9}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.row .dot{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--teal));display:grid;place-items:center;color:#14102b;font-weight:700;flex:none}
+.mut{color:var(--mut)}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end}
+.sheet{width:100%;max-height:78%;background:var(--surf);border-radius:20px 20px 0 0;padding:16px;overflow:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet h3{margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.cm{padding:8px 0;border-bottom:1px solid var(--line)}.cm b{margin-right:6px}
+.inp{display:flex;gap:8px;margin-top:10px}
+input[type=text],input[type=number]{flex:1;background:rgba(127,127,160,.16);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--tx);font:inherit;min-width:0}
+.ovl{position:absolute;inset:0;z-index:30;background:#000;color:#fff;overflow:hidden}
+.ovl>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.x{position:absolute;top:12px;right:12px;z-index:3;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center}
+.hd{position:absolute;top:12px;left:12px;right:60px;z-index:3;display:flex;align-items:center;gap:8px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.chat{position:absolute;left:12px;right:70px;bottom:78px;max-height:34%;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;z-index:3;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.chat div{background:rgba(0,0,0,.35);padding:3px 9px;border-radius:12px;align-self:flex-start;font-size:14px}
+.chat b{color:var(--gold)}
+.bar{position:absolute;left:12px;right:12px;bottom:14px;z-index:3;display:flex;gap:8px;align-items:center}
+.bar .rb{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;flex:none}
+.fl{position:absolute;bottom:80px;right:20px;font-size:30px;animation:fl 2.2s ease-out forwards;z-index:3;pointer-events:none}
+@keyframes fl{to{transform:translateY(-300px);opacity:0}}
+#cmsg{position:absolute;top:40%;left:24px;right:24px;text-align:center;z-index:3}
+.modes{position:absolute;bottom:130px;left:0;right:0;display:flex;justify-content:center;gap:20px;z-index:3}
+.modes button{font-weight:700;opacity:.6;padding-bottom:3px;border-bottom:2px solid transparent}.modes button.on{opacity:1;border-color:var(--gold)}
+#shutter{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);width:76px;height:76px;border-radius:50%;border:5px solid #fff;z-index:3;display:grid;place-items:center}
+#shutter::after{content:"";width:52px;height:52px;border-radius:50%;background:var(--rose);transition:.2s}
+#shutter.on::after{width:28px;height:28px;border-radius:8px}
+#post{position:absolute;left:0;right:0;bottom:0;z-index:4;background:rgba(20,16,43,.92);padding:16px;display:flex;flex-direction:column;gap:10px}
+.toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:20px;z-index:60;font-size:14px;max-width:88%;text-align:center;animation:up .2s ease-out}
+.gate{position:absolute;inset:0;z-index:70;background:var(--bg);display:grid;place-items:center;padding:28px;text-align:center}
+.gate svg.logo{width:92px;height:92px;margin-bottom:8px}
+.prof{text-align:center;padding:10px 0 6px}.prof .dot{width:76px;height:76px;font-size:32px;margin:0 auto 8px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--teal));display:grid;place-items:center;color:#14102b;font-family:"Reem Kufi",sans-serif}
+.stats{display:flex;justify-content:center;gap:28px;margin:10px 0 14px}.stats b{display:block;font-size:18px}
+.feed{scroll-behavior:smooth}
+.disc{width:44px;height:44px;border-radius:50%;background:conic-gradient(#14102b,var(--teal),#14102b,var(--gold),#14102b);border:7px solid #2a2455;display:grid;place-items:center;font-size:13px;animation:spin 5s linear infinite;margin-top:4px}
+.paused .disc{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.av i{transition:background .2s}
+.av.f i{background:var(--teal);animation:pop .35s}
+.meta{transition:opacity .4s,transform .4s}
+.clip:not(.active) .meta{opacity:0;transform:translateY(10px)}
+.tb{position:absolute;top:8px;z-index:7;width:40px;height:40px;display:grid;place-items:center;color:#fff}
+.top .tb{opacity:1;padding:0;border:0}
+#mu{left:8px}#sq{right:8px}
+.tb .ic{width:24px;height:24px}
+.ut{position:absolute;top:56px;left:10px;right:10px;z-index:25;background:var(--surf);color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.ut .r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.ut button{color:var(--gold);font-weight:700}
+.ut .pb{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
+.ut .pb i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .3s}
+.top [data-t=live]::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--rose);margin-left:5px;vertical-align:middle}
+.top.lt{color:var(--tx);background:none}
+.top.lt .tb{color:var(--tx)}
+.top.lt #mu{display:none}
+.sec{font-size:17px;margin:16px 0 4px}
+.stt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin:0 0 12px}
+.stt>span:nth-child(2){flex:1}
+.top{gap:15px}.top [data-t]{font-size:15px}
+.ovw{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.frm{position:absolute;inset:0}
+.frm.lb{background:linear-gradient(#000 0 11%,transparent 11% 89%,#000 89%)}
+.frm.vg{background:radial-gradient(transparent 55%,rgba(0,0,0,.65))}
+.frm.st{box-shadow:inset 0 0 0 6px var(--gold),inset 0 0 0 9px #14102b}
+.stk{position:absolute;right:14%;top:20%;font-size:64px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.fb{background:rgba(255,255,255,.22);padding:1px 7px;border-radius:8px;font-size:11px;margin-left:4px}
+.ok{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--teal);margin-right:7px}
+.fr{display:flex;gap:14px;overflow-x:auto;padding:8px 0 4px}
+.fa{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;font-size:12px}
+.rg{width:64px;height:64px;border-radius:50%;padding:3px;background:conic-gradient(var(--rose),var(--gold),var(--rose));display:grid;place-items:center}
+.av2{width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));border:3px solid var(--bg);display:grid;place-items:center;font:700 22px "Reem Kufi",sans-serif;color:#14102b}
+.fa i{font:700 9px sans-serif;font-style:normal;background:var(--rose);color:#fff;padding:1px 6px;border-radius:5px;margin-top:-12px;position:relative}
+.dots{position:absolute;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;color:var(--tx)}
+#me .row{display:none}
+#pt{display:flex;border-bottom:1px solid var(--line);margin-bottom:8px}
+#pt button{flex:1;padding:10px 0;color:var(--mut);font-weight:700;border-bottom:2px solid transparent}
+#pt button.on{color:var(--tx);border-color:var(--gold)}
+#pg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.tile{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:8px;color:#fff;--a:var(--gold);--b:var(--rose)}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ovt{position:absolute;left:12px;right:12px;top:42%;text-align:center;font:700 26px "Reem Kufi",Tajawal,sans-serif;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7);z-index:2;pointer-events:none;overflow-wrap:anywhere}
+#ed{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto}
+.chips button{flex:none;padding:6px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.3);color:#fff;font-size:13px}
+.chips button.on{background:var(--gold);color:#14102b;border-color:var(--gold)}
+.tr{display:flex;gap:8px;align-items:center;font-size:13px}.tr span{min-width:78px}.tr input{flex:1;accent-color:var(--gold)}
+#post input[type=text]{color:#fff}
+.tile span{position:absolute;left:6px;bottom:4px;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+@media (min-width:481px){#app{border-inline:1px solid var(--line)}}
+</style></head>
+<body>
+<div id="app">
+ <div id="main">
+  <div class="top" id="top"><button class="tb" id="mu" aria-label="Turn sound on"></button><button data-t="friends">Friends</button><button data-t="following">Following</button><button data-t="foryou" class="on">For you</button><button data-t="live">Live</button><button class="tb" id="sq" aria-label="Search"></button></div>
+  <section class="view feed" id="feed" aria-label="Video feed"></section>
+  <section class="view pad" id="live" hidden></section>
+  <section class="view pad" id="inbox" hidden></section>
+  <section class="view pad" id="me" hidden></section>
+ </div>
+ <div class="ut" id="ut" hidden></div><nav id="nav"></nav>
+ <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet"></div></div>
+ <div class="ovl" id="room" hidden></div>
+ <div class="ovl" id="cam" hidden>
+  <video id="cv" playsinline muted autoplay></video><div id="ov" class="ovw" hidden></div><p id="cmsg"></p>
+  <button class="x" id="camx" aria-label="Close"></button>
+  <div class="hd" id="clive" hidden><span class="badge">LIVE</span><span id="cview"></span></div>
+  <div class="chat" id="cchat"></div>
+  <div class="modes"><button data-m="rec" class="on">Record</button><button data-m="live">Go live</button></div><button id="pick" class="btn ghost" style="position:absolute;top:12px;left:12px;z-index:3;padding:6px 12px;color:#fff">Upload</button><input type="file" id="pf" accept="video/*" hidden>
+  <button id="shutter" aria-label="Start"></button>
+  <div id="post" hidden><div id="ed"></div><input type="text" id="pcap" maxlength="100" placeholder="Write a caption"><div style="display:flex;gap:8px"><button class="btn ghost" id="retake">Retake</button><button class="btn" id="pbtn" style="flex:1">Post</button></div></div>
+ </div>
+ <div class="gate" id="gate" hidden>
+  <div>
+   <svg class="logo" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ec4b6"/><stop offset="1" stop-color="#f2b84b"/></linearGradient></defs><rect x="22" y="22" width="56" height="56" rx="6" fill="url(#g)"/><rect x="22" y="22" width="56" height="56" rx="6" fill="url(#g)" transform="rotate(45 50 50)"/><text x="50" y="64" text-anchor="middle" font-size="42" font-family="Reem Kufi,serif" font-weight="700" fill="#14102b">و</text></svg>
+   <h1 style="font-size:34px">AlWaziri</h1><p class="mut" style="margin:4px 0 18px">الوزيري · short videos, live rooms</p>
+   <p>Enter your birth year to continue.</p>
+   <div class="inp" style="justify-content:center"><input type="number" id="yr" min="1900" max="2026" placeholder="Birth year" style="max-width:150px;flex:none"><button class="btn" id="go">Continue</button></div>
+   <p id="gmsg" style="margin-top:12px;color:var(--rose)"></p>
+  </div>
+ </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>',comment:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l2-5.2a8.4 8.4 0 1 1 16-4.3z"/>',save:'<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',flag:'<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>',plus:'<path d="M12 5v14M5 12h14"/>',home:'<path d="M3 11l9-8 9 8M5 9.5V21h14V9.5"/>',live:'<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19a10 10 0 0 1 0-14"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',gift:'<path d="M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',vol:'<path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/>',mute:'<path d="M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/>',more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+$('#camx').innerHTML=ic('close');
+const st={get(k,d){try{const v=localStorage.getItem('az_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('az_'+k,JSON.stringify(v))}catch(e){}}};
+const S={liked:st.get('liked',[]),saved:st.get('saved',[]),following:st.get('following',[]),blocked:st.get('blocked',[]),age:st.get('age',null)};
+const persist=()=>{for(const k in S)st.set(k,S[k])};
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n);
+const V=[
+{id:1,u:'Layla Noor',h:'laylanoor',c:'Sunrise over the old souk. Tea first, plans later.',s:'Souk Morning – Layla Noor',a:'#f2b84b',b:'#ff5d73',l:48200,m:312},
+{id:2,u:'Omar Beats',h:'omarbeats',c:'Oud meets lo-fi drums. Headphones on.',s:'Oud Drift – Omar Beats',a:'#2ec4b6',b:'#7b5cff',l:91800,m:845},
+{id:3,u:'Sara Draws',h:'saradraws',c:'Your name in thuluth, drawn in 30 seconds.',s:'Ink Rain – Sara Draws',a:'#ff5d73',b:'#f2b84b',l:23400,m:190},
+{id:4,u:'Karim Fit',h:'karimfit',c:'Ten-minute morning routine, no equipment.',s:'Sunrise Run – Karim Fit',a:'#7b5cff',b:'#2ec4b6',l:15700,m:97},
+{id:5,u:'Nadia Cooks',h:'nadiacooks',c:'Knafeh with a crunchy top. Save this one.',s:'Kitchen Hum – Nadia Cooks',a:'#f2b84b',b:'#2ec4b6',l:120500,m:1320},
+{id:6,u:'Zain Travels',h:'zaintravels',c:'Wadi Rum after sunset. No filter needed.',s:'Desert Wind – Zain Travels',a:'#ff8a4b',b:'#7b5cff',l:67300,m:402}];
+const SEED=[['Huda','This is beautiful.'],['Yusuf','Mashallah, more please.'],['Rana','Sent this to my whole family.']];
+const C={};V.forEach(v=>C[v.id]=SEED.slice());
+let tab='foryou',view='feed',lastTap=0,tapT=null,lastC=0;
+
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#app').append(t);setTimeout(()=>t.remove(),2400)}
+const cnt=(v,k)=>k==='l'?v.l+(S.liked.includes(v.id)?1:0):v.m+(v.add||0);
+const rail=v=>`<button class="av${S.following.includes(v.h)?' f':''}" data-act="follow" aria-label="Follow ${esc(v.u)}">${esc(v.u[0])}<i>${S.following.includes(v.h)?'✓':'+'}</i></button>
+<button data-act="like" class="${S.liked.includes(v.id)?'on':''}" aria-label="Like">${ic('heart')}<span>${fmt(cnt(v,'l'))}</span></button>
+<button data-act="comment" aria-label="Comments">${ic('comment')}<span>${fmt(cnt(v,'m'))}</span></button>
+<button data-act="save" class="sv ${S.saved.includes(v.id)?'on':''}" aria-label="Save">${ic('save')}<span>Save</span></button>
+<button data-act="share" aria-label="Share">${ic('share')}<span>Share</span></button>
+<button data-act="more" aria-label="More options">${ic('more')}</button><div class="disc" aria-hidden="true">♪</div>`;
+const clip=v=>`<article class="clip" data-id="${v.id}" style="--a:${v.a};--b:${v.b}"><div class="art"></div>${v.url?`<video src="${v.url}#t=${v.ed?v.ed.s:0}" loop playsinline${v.ed?` style="filter:${fx(v.ed)}" data-s="${v.ed.s}" data-e="${v.ed.e<v.ed.full-.2?v.ed.e:0}" data-sp="${v.ed.sp}"`:''}></video>`:''}${v.ed?`<div class="ovw">${ovHTML(v.ed)}</div>`:''}<div class="shade"></div>
+<div class="meta"><b data-act="profile" role="button" tabindex="0">@${esc(v.h)}</b>${isFriend(v.h)?' <small class="fb">Friends</small>':''}<p>${esc(v.c)}</p><span class="snd">♪ ${esc(v.s)}</span></div><div class="rail">${rail(v)}</div><div class="prog"><i></i></div></article>`;
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target,vd=c.querySelector('video');if(e.isIntersecting){c.classList.add('active');if(vd){vd.muted=muted;vd.playbackRate=+vd.dataset.sp||1}if(vd&&!c.classList.contains('paused'))vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{})})}else{c.classList.remove('active');if(vd)vd.pause()}}),{root:$('#feed'),threshold:.7});
+function renderFeed(){
+ const list=V.filter(v=>!S.blocked.includes(v.h)&&!hid.has(v.id)&&(tab==='following'?S.following.includes(v.h):tab==='friends'?isFriend(v.h):true));
+ const f=$('#feed');f.innerHTML=list.length?list.map(clip).join(''):`<div class="empty"><div><h2>${tab==='friends'?'No friends’ videos yet':tab==='following'?'No one here yet':'You’ve seen everything'}</h2><p>${tab==='friends'?'Friends are people you follow who follow you back. Follow a few creators on For you.':tab==='following'?'Follow creators on For you and their videos appear here.':'Check back soon for new videos.'}</p></div></div>`;
+ f.scrollTop=0;f.querySelectorAll('.clip').forEach(c=>io.observe(c));
+}
+$('#feed').addEventListener('click',e=>{
+ const c=e.target.closest('.clip');if(!c)return;const v=V.find(x=>x.id==c.dataset.id),b=e.target.closest('[data-act]');
+ if(b){act(b.dataset.act,v,c);return}
+ const now=Date.now();
+ if(now-lastTap<300){clearTimeout(tapT);lastTap=0;if(!S.liked.includes(v.id))act('like',v,c);burst(e.clientX,e.clientY);return}
+ lastTap=now;tapT=setTimeout(()=>{c.classList.toggle('paused');const vd=c.querySelector('video');if(vd)c.classList.contains('paused')?vd.pause():vd.play()},300);
+});
+function burst(x,y){const d=document.createElement('div');d.className='burst';d.textContent='♥';d.style.left=x+'px';d.style.top=y+'px';document.body.append(d);setTimeout(()=>d.remove(),800)}
+const tog=(a,x)=>{const i=a.indexOf(x);i<0?a.push(x):a.splice(i,1)};
+function act(a,v,c){
+ if(a==='like'){tog(S.liked,v.id)}
+ else if(a==='save'){tog(S.saved,v.id);toast(S.saved.includes(v.id)?'Saved to your profile.':'Removed from saved.')}
+ else if(a==='follow'){if(v.h==='you')return;tog(S.following,v.h);toast(S.following.includes(v.h)?`${FB.includes(v.h)?'Friends with':'Following'} @${v.h}`:`Unfollowed @${v.h}`)}
+ else if(a==='comment')return openComments(v,c);
+ else if(a==='share')return openShare(v);
+ else if(a==='report')return openReport(v);
+ else if(a==='profile')return openProfile(v,c);
+ else if(a==='more')return openMore(v,c);
+ persist();c.querySelector('.rail').innerHTML=rail(v);
+}
+function sheet(title,node){const s=$('#sheet');s.innerHTML='';const h=document.createElement('h3');const t=document.createElement('span');t.textContent=title;const x=document.createElement('button');x.innerHTML=ic('close');x.setAttribute('aria-label','Close');x.onclick=closeSheet;h.append(t,x);s.append(h,node);$('#scrim').hidden=false}
+function closeSheet(){$('#scrim').hidden=true}
+$('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
+function addLine(log,n,t,cls){const d=document.createElement('div');if(cls)d.className=cls;const b=document.createElement('b');b.textContent=n+' ';d.append(b,document.createTextNode(t));log.append(d);while(log.children.length>40)log.firstChild.remove();log.scrollTop=log.scrollHeight}
+function openComments(v,c){
+ const w=document.createElement('div'),l=document.createElement('div');
+ C[v.id].forEach(([n,t])=>addLine(l,n,t,'cm'));
+ const f=document.createElement('div');f.className='inp';const i=document.createElement('input');i.type='text';i.maxLength=140;i.placeholder='Add a comment';i.setAttribute('aria-label','Comment');
+ const b=document.createElement('button');b.className='btn';b.textContent='Post';
+ const send=()=>{const t=i.value.replace(/[\u0000-\u001f]/g,' ').trim();if(!t)return;if(Date.now()-lastC<2000){toast('Wait a moment before commenting again.');return}lastC=Date.now();C[v.id].push(['You',t]);v.add=(v.add||0)+1;addLine(l,'You',t,'cm');i.value='';c.querySelector('.rail').innerHTML=rail(v)};
+ b.onclick=send;i.onkeydown=e=>{if(e.key==='Enter')send()};f.append(i,b);w.append(l,f);sheet(`${fmt(cnt(v,'m'))} comments`,w);
+}
+function menu(items){const w=document.createElement('div');items.forEach(([t,fn])=>{const b=document.createElement('button');b.className='row';b.textContent=t;b.onclick=fn;w.append(b)});return w}
+function openShare(v){
+ const url=location.href.split('#')[0]+'#v'+v.id;
+ sheet('Share',menu([['Copy link',async()=>{try{await navigator.clipboard.writeText(url);toast('Link copied.')}catch(e){toast('Copy isn’t available here.')}closeSheet()}],['Share with another app',async()=>{try{await navigator.share({title:'AlWaziri',text:v.c,url})}catch(e){toast('Sharing was cancelled or isn’t supported.')}closeSheet()}],['Report this video',()=>openReport(v)]]));
+}
+function openReport(v){
+ const done=m=>{S.rep=(S.rep||0)+1;persist();closeSheet();toast(m)};
+ sheet('Report or block',menu([...['Spam or scams','Harassment or hate','Nudity or sexual content','Violence or dangerous acts','Under-13 user'].map(r=>[r,()=>done('Report sent. We’ll review it.')]),[`Block @${v.h}`,()=>{if(v.h==='you')return;S.blocked.push(v.h);persist();closeSheet();renderFeed();toast(`Blocked @${v.h}`)}]]));
+}
+
+/* nav & views */
+const NAV=[['feed','home','Home'],['live','live','Live'],['cam','plus',''],['inbox','inbox','Inbox'],['me','user','Me']];
+$('#nav').innerHTML=NAV.map(([k,i,l])=>k==='cam'?`<button data-v="cam" aria-label="Create"><span class="mk">${ic('plus')}</span></button>`:`<button data-v="${k}">${ic(i)}<span>${l}</span></button>`).join('');
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)b.dataset.v==='cam'?openCam('rec'):show(b.dataset.v)});
+function show(n){
+ view=n;['feed','live','inbox','me'].forEach(k=>$('#'+k).hidden=k!==n);$('#top').hidden=n!=='feed'&&n!=='live';$('#top').classList.toggle('lt',n==='live');document.querySelectorAll('#top [data-t]').forEach(x=>x.classList.toggle('on',n==='live'?x.dataset.t==='live':x.dataset.t===tab));
+ document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===n));
+ if(n!=='feed')document.querySelectorAll('.clip video').forEach(v=>v.pause());
+ ({live:renderLive,inbox:renderInbox,me:renderMe})[n]?.();
+}
+$('#top').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='live'){show('live');return}tab=b.dataset.t;renderFeed();show('feed')});
+
+/* live */
+const R=[{h:'Nadia Cooks',t:'Knafeh from scratch',v:1240,a:'#f2b84b',b:'#ff5d73'},{h:'Omar Beats',t:'Oud and lo-fi session',v:860,a:'#2ec4b6',b:'#7b5cff'},{h:'Sara Draws',t:'Calligraphy: your name',v:2100,a:'#ff5d73',b:'#f2b84b'},{h:'Karim Fit',t:'Morning mobility class',v:540,a:'#7b5cff',b:'#2ec4b6'}];
+const NM=['Huda','Yusuf','Mariam','Zain','Rana','Tariq'],MG=['This is beautiful','Hello from Amman','Can you show that again?','Mashallah','Love this energy','Just followed','Turn the music up'];
+function renderLive(){
+ const el=$('#live');el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:24px">Live now</h2><button class="btn" id="golive">Go live</button></div>${friendsLive()}<h3 class="sec">All live rooms</h3><div class="grid">${R.filter(r=>!S.blocked.includes(r.h.toLowerCase().replace(' ',''))).map((r,i)=>`<button class="card" data-r="${R.indexOf(r)}" style="--a:${r.a};--b:${r.b}"><div class="art"></div><span class="badge">LIVE</span><b>${esc(r.h)}</b><small>${esc(r.t)}</small><small>${fmt(r.v)} watching</small></button>`).join('')}</div>`;
+ $('#golive').onclick=()=>openCam('live');
+ el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openRoom(R[b.dataset.r]));
+}
+let simT=null;
+function sim(log,cnt,base){let n=base;cnt.textContent=fmt(n)+' watching';return setInterval(()=>{n=Math.max(1,n+Math.round((Math.random()-.4)*20));cnt.textContent=fmt(n)+' watching';addLine(log,NM[Math.random()*NM.length|0],MG[Math.random()*MG.length|0])},2200)}
+function openRoom(r){
+ const el=$('#room');el.hidden=false;el.style.cssText=`--a:${r.a};--b:${r.b}`;
+ el.innerHTML=`<div class="art"></div><div class="hd"><span class="av" style="width:40px;height:40px;margin:0;font-size:18px">${esc(r.h[0])}</span><div><b>${esc(r.h)}</b><br><small id="rc"></small></div><span class="badge">LIVE</span></div><button class="x" id="rx" aria-label="Leave">${ic('close')}</button><div class="chat" id="rchat"></div><div class="bar"><input type="text" id="ri" maxlength="140" placeholder="Say something" aria-label="Chat"><button class="rb" id="rs" aria-label="Send">${ic('send')}</button><button class="rb" id="rg" aria-label="Send a lantern">${ic('gift')}</button><button class="rb" id="rh" aria-label="Send a heart">${ic('heart')}</button><button class="rb" id="rf" aria-label="Report">${ic('flag')}</button></div>`;
+ const log=$('#rchat');simT=sim(log,$('#rc'),r.v);
+ const fl=e=>{const s=document.createElement('span');s.className='fl';s.textContent=e;s.style.right=(14+Math.random()*50)+'px';el.append(s);setTimeout(()=>s.remove(),2300)};
+ const send=()=>{const i=$('#ri'),t=i.value.replace(/[\u0000-\u001f]/g,' ').trim();if(!t)return;if(Date.now()-lastC<1000)return;lastC=Date.now();addLine(log,'You',t);i.value=''};
+ $('#rs').onclick=send;$('#ri').onkeydown=e=>{if(e.key==='Enter')send()};
+ $('#rh').onclick=()=>fl('❤️');$('#rg').onclick=()=>{fl('🏮');addLine(log,'You','sent a lantern')};
+ $('#rf').onclick=()=>openReport({h:r.h.toLowerCase().replace(' ','')});
+ el.querySelector('.art').onclick=()=>fl('❤️');
+ $('#rx').onclick=()=>{clearInterval(simT);el.hidden=true;el.innerHTML=''};
+}
+
+/* camera */
+const cv=$('#cv');let stream=null,rec=null,chunks=[],cmode='rec',blobUrl=null,liveT=null,recTO=null;
+function setMode(m){cmode=m;document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
+document.querySelector('.modes').onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!liveT&&!(rec&&rec.state==='recording'))setMode(b.dataset.m)};
+async function openCam(m){
+ $('#cam').hidden=false;setMode(m);$('#cmsg').textContent='';
+ try{if(!navigator.mediaDevices?.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});cv.srcObject=stream;cv.muted=true;cv.play().catch(()=>{})}
+ catch(e){$('#cmsg').textContent='Camera or microphone is blocked. Allow access in your browser or app settings, then try again.'}
+}
+function stopLive(){clearInterval(liveT);liveT=null;$('#clive').hidden=true;$('#cchat').innerHTML='';$('#shutter').classList.remove('on')}
+function closeCam(){stopLive();clearTimeout(recTO);if(rec&&rec.state==='recording'){rec.onstop=null;rec.stop()}rec=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;cv.srcObject=null;cv.removeAttribute('src');cv.load();$('#post').hidden=true;$('#shutter').hidden=false;$('#shutter').classList.remove('on');$('#cam').hidden=true;resetEd()}
+$('#camx').onclick=closeCam;
+$('#shutter').onclick=()=>{
+ if(!stream){toast('Allow camera access first.');return}
+ if(cmode==='live'){
+  if(liveT){stopLive();toast('Live ended.');return}
+  $('#clive').hidden=false;$('#shutter').classList.add('on');liveT=sim($('#cchat'),$('#cview'),1);toast('Live preview started. Viewers need a streaming server to join.');return}
+ if(rec&&rec.state==='recording'){rec.stop();return}
+ if(!window.MediaRecorder){toast('Recording isn’t supported on this device.');return}
+ chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ rec.onstop=()=>{clearTimeout(recTO);blobUrl=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||'video/webm'}));cv.srcObject=null;cv.src=blobUrl;cv.muted=false;cv.loop=true;cv.play().catch(()=>{});$('#post').hidden=false;$('#shutter').hidden=true;$('#shutter').classList.remove('on');openEd(Math.min(60,(Date.now()-recS)/1000))};
+ rec.start();recS=Date.now();$('#shutter').classList.add('on');recTO=setTimeout(()=>rec&&rec.state==='recording'&&rec.stop(),60000);
+};
+$('#retake').onclick=()=>{resetEd();cv.removeAttribute('src');cv.srcObject=stream;cv.muted=true;cv.play().catch(()=>{});$('#post').hidden=true;$('#shutter').hidden=false};
+$('#pbtn').onclick=()=>{
+ const cap=$('#pcap').value.replace(/[\u0000-\u001f]/g,' ').trim()||'New video';
+ const job=({id:Date.now(),u:'You',h:'you',c:cap,s:'Original sound – you',a:'#2ec4b6',b:'#f2b84b',l:0,m:0,url:blobUrl,ed:{...E}});
+ $('#pcap').value='';const u=blobUrl;cv.removeAttribute('src');closeCam();blobUrl=u;tab='foryou';document.querySelectorAll('#top button').forEach(x=>x.classList.toggle('on',x.dataset.t==='foryou'));show('feed');renderFeed();startUpload(job);
+};
+
+/* inbox & me */
+function renderInbox(){
+ const notif=(window.Notification&&Notification.permission);
+ $('#inbox').innerHTML=`<h2 style="font-size:24px;margin-bottom:8px">Inbox</h2>${notif!=='granted'?`<button class="btn" id="pn" style="margin:8px 0 12px">Turn on notifications</button>`:''}${['Layla Noor liked your video.','Omar Beats started following you.','Nadia Cooks is live now.'].map(t=>`<div class="row"><span class="dot">${t[0]}</span><span>${t}</span></div>`).join('')}`;
+ const b=$('#pn');if(b)b.onclick=async()=>{try{const p=await Notification.requestPermission();toast(p==='granted'?'Notifications are on.':'Notifications stay off.');renderInbox()}catch(e){toast('Notifications aren’t available here.')}};
+}
+function confirmDlg(title,body,ok,fn){const w=document.createElement('div');w.innerHTML=`<p class="mut" style="margin-bottom:14px">${esc(body)}</p>`;const r=document.createElement('div');r.style.cssText='display:flex;gap:8px';const a=document.createElement('button');a.className='btn ghost';a.textContent='Cancel';a.style.flex='1';a.onclick=closeSheet;const b=document.createElement('button');b.className='btn danger';b.textContent=ok;b.style.flex='1';b.onclick=()=>{closeSheet();fn()};r.append(a,b);w.append(r);sheet(title,w)}
+function renderMe(){
+ $('#me').innerHTML=`<div class="prof"><div class="dot">و</div><h2>You</h2><p class="mut">@guest</p></div><button class="dots" id="mm" aria-label="More options">${ic('more')}</button><div class="stats"><div><b>${S.following.length}</b><span class="mut">Following</span></div><div><b>${S.liked.length}</b><span class="mut">Liked</span></div><div><b>${S.saved.length}</b><span class="mut">Saved</span></div></div><button class="stt" id="st"><span class="ok"></span><span>Account status<br><small class="mut">Good standing</small></span><span class="mut">›</span></button><div id="pt"></div><div id="pg"></div>
+ <button class="row" data-s="blocked">Blocked accounts (${S.blocked.length})</button><button class="row" data-s="privacy">Privacy policy</button><button class="row" data-s="terms">Terms of use</button><button class="row" data-s="del" style="color:var(--rose)">Delete account</button>`;
+ $('#mm').onclick=openMeMenu;drawGrid('mine');$('#st').onclick=openStatus;$('#me').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
+  if(k==='blocked'){if(!S.blocked.length)return toast('You haven’t blocked anyone.');S.blocked=[];persist();renderFeed();renderMe();toast('Unblocked everyone.')}
+  else if(k==='del')confirmDlg('Delete account','This permanently removes your profile, likes, saves, and follows. This can’t be undone.','Delete',()=>{try{localStorage.clear()}catch(e){}S.liked=[];S.saved=[];S.following=[];S.blocked=[];S.age=null;V.splice(0,V.length,...V.filter(v=>!v.url));renderFeed();show('feed');$('#gate').hidden=false;toast('Account deleted.')});
+  else toast('Link your hosted '+(k==='privacy'?'privacy policy':'terms')+' URL here before release.')};
+}
+
+/* age gate */
+function gate(){$('#gate').hidden=!!S.age}
+$('#go').onclick=()=>{const y=+$('#yr').value,age=new Date().getFullYear()-y;if(!y||y<1900||y>new Date().getFullYear()){$('#gmsg').textContent='Enter a valid birth year.';return}
+ if(age<13){$('#gmsg').textContent='AlWaziri is for people 13 and older.';return}S.age=y;persist();$('#gate').hidden=true};
+let muted=true;
+const setMu=()=>{$('#mu').innerHTML=ic(muted?'mute':'vol');$('#mu').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');document.querySelectorAll('.clip video').forEach(v=>v.muted=muted)};
+$('#mu').onclick=()=>{muted=!muted;setMu();toast(muted?'Sound off':'Sound on')};
+$('#sq').innerHTML=ic('search');setMu();
+$('#feed').addEventListener('animationiteration',e=>{if(!e.target.matches('.prog i'))return;const c=e.target.closest('.clip'),n=c.nextElementSibling;if(c.classList.contains('active')&&!c.classList.contains('paused')&&n&&n.classList.contains('clip'))n.scrollIntoView({behavior:'smooth'})});
+let tx=0,ty=0;
+$('#feed').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('#feed').addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(dx<-80&&Math.abs(dy)<50){const c=document.querySelector('.clip.active'),v=c&&V.find(x=>x.id==c.dataset.id);if(v)openProfile(v,c)}},{passive:true});
+function openProfile(v,c){const w=document.createElement('div');w.style.cssText='text-align:center;position:relative';const a=document.createElement('div');a.style.cssText='width:72px;height:72px;font:700 30px "Reem Kufi",sans-serif;margin:0 auto 8px;border-radius:50%;background:linear-gradient(135deg,#f2b84b,#2ec4b6);display:grid;place-items:center;color:#14102b';a.textContent=v.u[0];const n=document.createElement('b');n.textContent=v.u;const h=document.createElement('p');h.className='mut';h.textContent='@'+v.h;const s=document.createElement('p');s.style.margin='8px 0 12px';s.textContent=fmt(v.l)+' likes';const f=document.createElement('button');f.className='btn';const lab=()=>{f.textContent=S.following.includes(v.h)?'Following':'Follow'};lab();f.onclick=()=>{act('follow',v,c);lab()};w.append(a,n,h,s);if(v.h!=='you')w.append(f);if(v.h!=='you'){const d=document.createElement('button');d.className='dots';d.style.cssText='top:0;right:0';d.setAttribute('aria-label','More options');d.innerHTML=ic('more');d.onclick=()=>openProfileMenu(v);w.append(d)}sheet('Profile',w)}
+function openSearch(){const w=document.createElement('div'),i=document.createElement('input'),l=document.createElement('div');i.type='text';i.maxLength=60;i.placeholder='Search creators and videos';i.setAttribute('aria-label','Search');i.style.cssText='width:100%;margin-bottom:6px';
+const draw=()=>{const q=i.value.trim().toLowerCase(),r=V.filter(v=>!S.blocked.includes(v.h)&&(!q||(v.u+' '+v.h+' '+v.c).toLowerCase().includes(q))).slice(0,6);l.innerHTML='';if(!r.length){const p=document.createElement('p');p.className='mut';p.style.padding='12px 0';p.textContent='No results. Try another name or word.';l.append(p);return}r.forEach(v=>{const b=document.createElement('button');b.className='row';const d=document.createElement('span');d.className='dot';d.textContent=v.u[0];const t=document.createElement('span'),n=document.createElement('b');n.textContent=v.u;t.append(n,document.createElement('br'),document.createTextNode(v.c));b.append(d,t);b.onclick=()=>{closeSheet();tab='foryou';document.querySelectorAll('#top [data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t==='foryou'));show('feed');renderFeed();const c=document.querySelector('.clip[data-id="'+v.id+'"]');if(c)c.scrollIntoView({block:'start'})};l.append(b)})};
+i.oninput=draw;w.append(i,l);sheet('Search',w);draw();i.focus()}
+$('#sq').onclick=openSearch;
+$('#pick').onclick=()=>{if(liveT||(rec&&rec.state==='recording'))return;$('#pf').click()};
+$('#pf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!f.type.startsWith('video/')){toast('Choose a video file.');return}
+ if(f.size>200*1024*1024){toast('That file is over 200 MB. Choose a smaller video.');return}
+ const u=URL.createObjectURL(f),t=document.createElement('video');t.preload='metadata';
+ t.onloadedmetadata=()=>{if(t.duration>60){URL.revokeObjectURL(u);toast('Videos can be up to 60 seconds.');return}blobUrl=u;cv.srcObject=null;cv.src=u;cv.muted=false;cv.loop=true;cv.play().catch(()=>{});$('#post').hidden=false;$('#shutter').hidden=true;openEd(t.duration)};
+ t.onerror=()=>{URL.revokeObjectURL(u);toast('That video can’t be read. Try another file.')};t.src=u};
+const uq=[];let up=null;
+function startUpload(job){uq.push(job);if(!up)nextUp()}
+function nextUp(){const j=uq.shift();if(!j){up=null;utShow();return}up={j,p:0,st:'up',t:null};tick()}
+function utShow(){const u=up,el=$('#ut');if(!u){el.hidden=true;return}el.hidden=false;el.innerHTML='';
+ const L={up:'Uploading '+Math.round(u.p)+'%',proc:'Processing video',scan:'Checking community rules',wait:'Waiting for connection. Your upload will resume.'};
+ const r=document.createElement('div');r.className='r';const t=document.createElement('span');t.textContent=L[u.st];r.append(t);
+ if(u.st!=='scan'){const c=document.createElement('button');c.textContent='Cancel';c.onclick=()=>{clearTimeout(u.t);toast('Upload canceled.');nextUp()};r.append(c)}
+ const pb=document.createElement('div');pb.className='pb';const i=document.createElement('i');i.style.width=(u.st==='up'||u.st==='wait'?u.p:100)+'%';pb.append(i);el.append(r,pb)}
+function tick(){const u=up;if(!u)return;clearTimeout(u.t);
+ if(u.st==='up'||u.st==='wait'){if(!navigator.onLine){u.st='wait';utShow();return}u.st='up';u.p=Math.min(100,u.p+8+Math.random()*10);
+  if(u.p>=100){u.st='proc';utShow();u.t=setTimeout(tick,1600)}else{utShow();u.t=setTimeout(tick,350)}return}
+ if(u.st==='proc'){u.st='scan';utShow();u.t=setTimeout(tick,1600);return}
+ if(u.st==='scan'){V.unshift(u.j);C[u.j.id]=[];tab='foryou';document.querySelectorAll('#top [data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t==='foryou'));renderFeed();toast('Your video is live.');nextUp()}}
+addEventListener('online',()=>{if(up&&up.st==='wait')tick()});
+const hid=new Set();
+function openMore(v,c){
+ const own=v.h==='you',saved=S.saved.includes(v.id);
+ const items=[[saved?'Remove from saved':'Save video',()=>{act('save',v,c);closeSheet()}],
+  ['Copy link',async()=>{try{await navigator.clipboard.writeText(location.href.split('#')[0]+'#v'+v.id);toast('Link copied.')}catch(e){toast('Copy isn’t available here.')}closeSheet()}]];
+ if(own)items.push(['Delete video',()=>confirmDlg('Delete video','This removes the video from AlWaziri. This can’t be undone.','Delete',()=>{V.splice(V.indexOf(v),1);renderFeed();toast('Video deleted.')})]);
+ else items.push(['Not interested',()=>{hid.add(v.id);closeSheet();renderFeed();toast('Got it. You’ll see fewer videos like this.')}],['Report',()=>openReport(v)],['Block @'+v.h,()=>{S.blocked.push(v.h);persist();closeSheet();renderFeed();toast('Blocked @'+v.h)}]);
+ items.push(['Download video',()=>{closeSheet();dl(v)}]);sheet('More options',menu(items));
+}
+function openMeMenu(){
+ const names={blocked:'Blocked accounts ('+S.blocked.length+')',privacy:'Privacy policy',terms:'Terms of use',del:'Delete account'};
+ sheet('More options',menu([['Share profile',async()=>{try{await navigator.clipboard.writeText(location.href.split('#')[0]+'#guest');toast('Profile link copied.')}catch(e){toast('Copy isn’t available here.')}closeSheet()}],...Object.keys(names).map(k=>[names[k],()=>{closeSheet();document.querySelector('#me [data-s="'+k+'"]').click()}])]));
+}
+function openProfileMenu(v){
+ sheet('@'+v.h,menu([['Share profile',async()=>{try{await navigator.clipboard.writeText(location.href.split('#')[0]+'#'+v.h);toast('Profile link copied.')}catch(e){toast('Copy isn’t available here.')}closeSheet()}],['Report',()=>openReport(v)],['Block @'+v.h,()=>{S.blocked.push(v.h);persist();closeSheet();renderFeed();toast('Blocked @'+v.h)}]]));
+}
+let gt='mine';
+function drawGrid(k){gt=k||gt;const t=$('#pt'),g=$('#pg');if(!t||!g)return;t.innerHTML='';
+ [['mine','My videos'],['liked','Liked'],['saved','Saved']].forEach(([id,l])=>{const b=document.createElement('button');b.textContent=l;b.className=id===gt?'on':'';b.onclick=()=>drawGrid(id);t.append(b)});
+ const list=V.filter(v=>!S.blocked.includes(v.h)&&(gt==='mine'?v.h==='you':gt==='liked'?S.liked.includes(v.id):S.saved.includes(v.id)));g.innerHTML='';
+ if(!list.length){const p=document.createElement('p');p.className='mut';p.style.cssText='grid-column:1/-1;text-align:center;padding:24px 8px';p.textContent={mine:'Post a video and it shows up here.',liked:'Videos you like show up here.',saved:'Videos you save show up here.'}[gt];g.append(p);return}
+ list.forEach(v=>{const b=document.createElement('button');b.className='tile';b.style.cssText='--a:'+v.a+';--b:'+v.b;b.setAttribute('aria-label',v.c);const art=document.createElement('div');art.className='art';b.append(art);
+  if(v.url){const vd=document.createElement('video');vd.src=v.url+'#t=0.1';vd.muted=true;vd.preload='metadata';b.append(vd)}
+  const s=document.createElement('span');s.textContent='♥ '+fmt(cnt(v,'l'));b.append(s);
+  b.onclick=()=>{tab='foryou';document.querySelectorAll('#top [data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t==='foryou'));renderFeed();show('feed');const c=document.querySelector('.clip[data-id="'+v.id+'"]');if(c)c.scrollIntoView({block:'start'})};g.append(b)})}
+async function dl(v){
+ if(!v.url){toast('Demo clips have no video file. You can download videos you post.');return}
+ let d=null;try{d=typeof claude!=='undefined'?await claude.use('downloads'):null}catch(e){}
+ if(!d){toast('Downloads aren’t available here.');return}
+ try{const b=await(await fetch(v.url)).blob(),t=b.type||'',ext=t.includes('webm')?'webm':t.includes('mp4')?'mp4':'';
+  if(!ext){toast('This video format can’t be downloaded.');return}
+  await d.save({filename:'alwaziri-'+v.id+'.'+ext,data:b});toast('Download started.')}
+ catch(e){if(e&&e.code==='declined')return;toast('The download didn’t finish. Try again.')}
+}
+const FL={none:'none',warm:'sepia(.35) saturate(1.3) hue-rotate(-10deg)',cool:'saturate(1.1) hue-rotate(15deg) brightness(1.05)',mono:'grayscale(1) contrast(1.1)',vivid:'saturate(1.7) contrast(1.1)'};
+let E={f:'none',s:0,e:0,full:0,t:'',sp:1},recS=0;
+$('#feed').addEventListener('timeupdate',e=>{const v=e.target;if(v.tagName!=='VIDEO'||!v.dataset.e)return;const en=+v.dataset.e;if(en&&v.currentTime>=en)v.currentTime=+v.dataset.s},true);
+function resetEdOld(){E={f:'none',s:0,e:0,full:0,t:'',sp:1};cv.style.filter='';cv.playbackRate=1;cv.ontimeupdate=null;const o=$('#ov');o.hidden=true;o.textContent='';$('#ed').innerHTML=''}
+function chips(list,cur,fn){const r=document.createElement('div');r.className='chips';list.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.className=k===cur?'on':'';b.onclick=()=>{fn(k);r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};r.append(b)});return r}
+function openEdOld(d){d=isFinite(d)&&d>0?d:10;E={f:'none',s:0,e:d,full:d,t:'',sp:1};const ed=$('#ed');ed.innerHTML='';
+ ed.append(chips(Object.keys(FL).map(k=>[k,k[0].toUpperCase()+k.slice(1)]),'none',k=>{E.f=k;cv.style.filter=FL[k]}));
+ ed.append(chips([[.5,'0.5×'],[1,'1×'],[1.5,'1.5×'],[2,'2×']],1,k=>{E.sp=k;cv.playbackRate=k}));
+ const rng=(lab,init,fn)=>{const l=document.createElement('label');l.className='tr';const s=document.createElement('span'),i=document.createElement('input');i.type='range';i.min=0;i.max=d;i.step=.1;i.value=init;const up=()=>{s.textContent=lab+' '+(+i.value).toFixed(1)+'s'};up();i.oninput=()=>{fn(+i.value);i.value=lab==='Start'?E.s:E.e;up();cv.currentTime=E.s};l.append(s,i);return l};
+ ed.append(rng('Start',0,v=>{E.s=Math.min(v,E.e-.5)}),rng('End',d,v=>{E.e=Math.max(v,E.s+.5)}));
+ const ti=document.createElement('input');ti.type='text';ti.maxLength=40;ti.placeholder='Add text on video';ti.setAttribute('aria-label','Text on video');ti.oninput=()=>{E.t=ti.value.replace(/[\u0000-\u001f]/g,' ');const o=$('#ov');o.textContent=E.t;o.hidden=!E.t.trim()};ed.append(ti);
+ cv.ontimeupdate=()=>{if((E.e<E.full-.2&&cv.currentTime>=E.e)||cv.currentTime<E.s-.2)cv.currentTime=E.s}}
+function friendsLive(){
+ const hk=r=>r.h.toLowerCase().replace(' ',''),f=R.map((r,i)=>[r,i]).filter(([r])=>S.following.includes(hk(r))&&!S.blocked.includes(hk(r)));
+ if(!f.length)return '<h3 class="sec">Friends live</h3><p class="mut" style="margin:4px 0 8px">'+(S.following.length?'No one you follow is live right now.':'Follow creators to see when they go live.')+'</p>';
+ return '<h3 class="sec">Friends live</h3><div class="fr">'+f.map(([r,i])=>`<button class="fa" data-r="${i}" style="--a:${r.a};--b:${r.b}" aria-label="${esc(r.h)} is live"><span class="rg"><span class="av2">${esc(r.h[0])}</span></span><i>LIVE</i><b>${esc(r.h.split(' ')[0])}</b></button>`).join('')+'</div>';
+}
+function openStatus(){
+ if(!S.since){S.since=new Date().toISOString().slice(0,10);persist()}
+ const w=document.createElement('div');
+ [['Standing','Good standing',1],['Community strikes','0 of 3'],['Posting','Allowed'],['Live streaming','Allowed'],['Age check','13 or older'],['Videos posted',String(V.filter(v=>v.h==='you').length)],['Reports you’ve sent',String(S.rep||0)],['Blocked accounts',String(S.blocked.length)],['Member since',new Date(S.since).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})]].forEach(([k,val,ok])=>{
+  const r=document.createElement('div');r.className='row';const a=document.createElement('span');a.textContent=k;a.style.flex='1';const b=document.createElement('b');
+  if(ok){const d=document.createElement('span');d.className='ok';b.append(d)}b.append(document.createTextNode(val));r.append(a,b);w.append(r)});
+ const p=document.createElement('p');p.className='mut';p.style.margin='12px 0';p.textContent='If our review team removes a video or limits your account, you’ll see it here with the reason.';w.append(p);
+ const b=document.createElement('button');b.className='btn ghost';b.style.width='100%';b.textContent='Appeal a decision';b.onclick=()=>toast('You have no decisions to appeal.');w.append(b);
+ sheet('Account status',w);
+}
+const FB=['omarbeats','nadiacooks','saradraws'],isFriend=h=>S.following.includes(h)&&FB.includes(h);
+Object.assign(FL,{sepia:'sepia(.9)',fade:'contrast(.85) brightness(1.1) saturate(.8)',noir:'grayscale(1) contrast(1.4) brightness(.9)',sunset:'sepia(.4) saturate(1.6) hue-rotate(-25deg)',neon:'saturate(2) contrast(1.2) hue-rotate(40deg)'});
+const fx=e=>[FL[e.f]&&FL[e.f]!=='none'?FL[e.f]:'','brightness('+(e.b||100)/100+')','contrast('+(e.c||100)/100+')','saturate('+(e.sa==null?100:e.sa)/100+')'].filter(Boolean).join(' ');
+const ovHTML=e=>(e.fr?'<div class="frm '+e.fr+'"></div>':'')+(e.t&&e.t.trim()?'<div class="ovt" style="color:'+esc(e.tc||'#fff')+';font-size:'+({s:20,m:26,l:36}[e.ts]||26)+'px">'+esc(e.t)+'</div>':'')+(e.st?'<div class="stk">'+esc(e.st)+'</div>':'');
+const EDEF={f:'none',sp:1,b:100,c:100,sa:100,t:'',tc:'#ffffff',ts:'m',fr:'',st:'',tpl:''};
+const TPL=[{n:'Clean',v:{}},{n:'Cinematic',v:{f:'cool',b:95,c:120,sa:90,fr:'lb'}},{n:'Retro',v:{f:'sepia',sa:85,c:105,fr:'vg',t:'Throwback',tc:'#f2b84b'}},{n:'Souk night',v:{f:'warm',b:90,c:115,sa:120,fr:'st',st:'🏮',t:'Souk nights',tc:'#f2b84b'}},{n:'Slow-mo',v:{f:'cool',sp:.5,c:110,sa:110,fr:'vg'}},{n:'Pop',v:{f:'vivid',sp:1.5,st:'⭐',t:'Wait for it',ts:'l'}}];
+let edTab='Templates';
+function resetEd(){E={...EDEF,s:0,e:0,full:0};cv.style.filter='';cv.playbackRate=1;cv.ontimeupdate=null;const o=$('#ov');o.hidden=true;o.innerHTML='';$('#ed').innerHTML=''}
+function applyFx(){cv.style.filter=fx(E);cv.playbackRate=E.sp||1;const o=$('#ov'),h=ovHTML(E);o.innerHTML=h;o.hidden=!h}
+function applyTpl(t){Object.assign(E,EDEF,t.v,{tpl:t.n});applyFx();buildEd()}
+function sl(lab,mn,mx,st,val,fn,sec){const l=document.createElement('label');l.className='tr';const s=document.createElement('span'),i=document.createElement('input');i.type='range';i.min=mn;i.max=mx;i.step=st;i.value=val;const up=()=>{s.textContent=lab+' '+(sec?(+i.value).toFixed(1)+'s':i.value)};up();i.oninput=()=>{const r=fn(+i.value);if(r!=null)i.value=r;up();if(!sec)applyFx()};l.append(s,i);return l}
+function buildEd(){
+ const ed=$('#ed');ed.innerHTML='';
+ ed.append(chips(['Templates','Filters','Adjust','Text','Stickers','Frames','Trim','Speed'].map(k=>[k,k]),edTab,k=>{edTab=k;buildEd()}));
+ const c=document.createElement('div');c.style.cssText='display:flex;flex-direction:column;gap:8px';const cap=s=>s[0].toUpperCase()+s.slice(1);
+ if(edTab==='Templates')c.append(chips(TPL.map(t=>[t.n,t.n]),E.tpl,k=>applyTpl(TPL.find(t=>t.n===k))));
+ else if(edTab==='Filters')c.append(chips(Object.keys(FL).map(k=>[k,cap(k)]),E.f,k=>{E.f=k;E.tpl='';applyFx()}));
+ else if(edTab==='Adjust')c.append(sl('Brightness',50,150,1,E.b,v=>{E.b=v}),sl('Contrast',50,150,1,E.c,v=>{E.c=v}),sl('Saturation',0,200,1,E.sa,v=>{E.sa=v}));
+ else if(edTab==='Text'){const ti=document.createElement('input');ti.type='text';ti.maxLength=40;ti.value=E.t;ti.placeholder='Add text on video';ti.setAttribute('aria-label','Text on video');ti.oninput=()=>{E.t=ti.value.replace(/[\u0000-\u001f]/g,' ');applyFx()};
+  c.append(ti,chips([['#ffffff','White'],['#f2b84b','Gold'],['#2ec4b6','Teal'],['#ff5d73','Rose']],E.tc,k=>{E.tc=k;applyFx()}),chips([['s','Small'],['m','Medium'],['l','Large']],E.ts,k=>{E.ts=k;applyFx()}))}
+ else if(edTab==='Stickers')c.append(chips([['','None'],['🏮','🏮'],['⭐','⭐'],['🌙','🌙'],['❤️','❤️'],['🔥','🔥']],E.st,k=>{E.st=k;applyFx()}));
+ else if(edTab==='Frames')c.append(chips([['','None'],['lb','Cinema bars'],['vg','Vignette'],['st','Star border']],E.fr,k=>{E.fr=k;applyFx()}));
+ else if(edTab==='Trim')c.append(sl('Start',0,E.full,.1,E.s,v=>{E.s=Math.min(v,E.e-.5);cv.currentTime=E.s;return E.s},1),sl('End',0,E.full,.1,E.e,v=>{E.e=Math.max(v,E.s+.5);cv.currentTime=E.s;return E.e},1));
+ else c.append(chips([[.5,'0.5×'],[1,'1×'],[1.5,'1.5×'],[2,'2×']],E.sp,k=>{E.sp=k;E.tpl='';applyFx()}));
+ ed.append(c);
+}
+function openEd(d){d=isFinite(d)&&d>0?d:10;E={...EDEF,s:0,e:d,full:d};edTab='Templates';buildEd();applyFx();cv.ontimeupdate=()=>{if((E.e<E.full-.2&&cv.currentTime>=E.e)||cv.currentTime<E.s-.2)cv.currentTime=E.s}}
+gate();show('feed');renderFeed();
+</script>
+</body></html>

@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function blockedBy(uid) {
+      return exists(/databases/$(db)/documents/users/$(uid)/blocked/$(request.auth.uid));
+    }
+
+    // Profiles. Counters are written only by Cloud Functions.
+    match /users/{uid} {
+      allow read: if signedIn() && !blockedBy(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.birthYear is int
+        && request.resource.data.birthYear <= request.time.year() - 13
+        && request.resource.data.handle is string
+        && request.resource.data.handle.matches('^[a-z0-9_.]{3,24}$')
+        && request.resource.data.followersCount == 0
+        && request.resource.data.followingCount == 0;
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['displayName','bio','photoURL','fcmTokens','lang']);
+      allow delete: if false; // use the deleteAccount function
+
+      match /following/{target} {
+        allow read: if isOwner(uid);
+        allow create, delete: if isOwner(uid) && target != uid;
+      }
+      match /blocked/{target} {
+        allow read, create, delete: if isOwner(uid) && target != uid;
+      }
+      match /notifications/{n} {
+        allow read: if isOwner(uid);
+        allow update: if isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+        allow create, delete: if false; // created by Cloud Functions only
+      }
+    }
+
+    // Unique handles: claimed atomically with the user profile (batched write).
+    match /handles/{h} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && h.matches('^[a-z0-9_.]{3,24}$')
+        && getAfter(/databases/$(db)/documents/users/$(request.auth.uid)).data.handle == h;
+      allow update, delete: if false;
+    }
+
+    // Videos start as 'pending'; a function moves them to 'live' after a scan.
+    match /videos/{vid} {
+      allow read: if signedIn()
+        && (resource.data.status == 'live' || resource.data.ownerId == request.auth.uid)
+        && !blockedBy(resource.data.ownerId);
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.likes == 0
+        && request.resource.data.comments == 0
+        && request.resource.data.caption.size() <= 100
+        && request.resource.data.storagePath.matches('videos/' + request.auth.uid + '/.*');
+      allow update: if signedIn() && resource.data.ownerId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption'])
+        && request.resource.data.caption.size() <= 100;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+
+      match /likes/{uid} {
+        allow read: if signedIn();
+        allow create, delete: if isOwner(uid);
+      }
+      match /comments/{cid} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 140;
+        allow delete: if signedIn() && (resource.data.authorId == request.auth.uid
+          || get(/databases/$(db)/documents/videos/$(vid)).data.ownerId == request.auth.uid);
+      }
+    }
+
+    // Reports are write-only for users; moderators use the Admin SDK / console.
+    match /reports/{r} {
+      allow create: if signedIn()
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.reason is string
+        && request.resource.data.targetType in ['video','comment','user','live'];
+      allow read, update, delete: if false;
+    }
+
+    // Live rooms and chat.
+    match /lives/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.hostId == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.hostId == request.auth.uid;
+      match /messages/{m} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.text.size() <= 140;
+        allow update, delete: if false;
+      }
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}

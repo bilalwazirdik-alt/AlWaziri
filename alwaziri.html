@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AlWaziri</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#14102b;--surf:#1f1a44;--tx:#f7f3ea;--mut:#b9b3d1;--line:rgba(255,255,255,.14);--gold:#f2b84b;--teal:#2ec4b6;--rose:#ff5d73;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6efe0;--surf:#fffaf0;--tx:#1d1740;--mut:#6b6488;--line:rgba(20,16,43,.14);color-scheme:light}}
+:root[data-theme="dark"]{--bg:#14102b;--surf:#1f1a44;--tx:#f7f3ea;--mut:#b9b3d1;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:400 15px/1.45 Tajawal,system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+#main{position:relative;flex:1;min-height:0}
+.view{position:absolute;inset:0;overflow:auto}
+.pad{padding:68px 16px 16px}
+h1,h2,h3,.brand{font-family:"Reem Kufi",Tajawal,system-ui,sans-serif;font-weight:700}
+nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding:6px 4px}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);padding:4px 0}
+nav button.on{color:var(--tx)}nav button.on .ic{stroke:var(--gold)}
+nav .mk{width:46px;height:32px;border-radius:10px;background:linear-gradient(90deg,var(--teal),var(--gold));display:grid;place-items:center;color:#14102b;margin:2px 0}
+.top{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;justify-content:center;gap:22px;padding:14px 0 28px;background:linear-gradient(rgba(0,0,0,.5),transparent);color:#fff}
+.top button{font:700 17px "Reem Kufi",Tajawal,sans-serif;opacity:.6;padding-bottom:3px;border-bottom:2px solid transparent}
+.top button.on{opacity:1;border-color:var(--gold)}
+.feed{scroll-snap-type:y mandatory;overflow-y:scroll;scrollbar-width:none}
+.clip{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;color:#fff;user-select:none}
+.art{position:absolute;inset:0;background:radial-gradient(circle at 25% 20%,var(--a),transparent 55%),radial-gradient(circle at 80% 85%,var(--b),transparent 55%),linear-gradient(160deg,#1f1a44,#0e0b22)}
+.art::after{content:"";position:absolute;inset:0;opacity:.16;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 4l8 14 14-8-2 16 16 2-8 14 8 14-16 2 2 16-14-8-8 14-8-14-14 8 2-16-16-2 8-14-8-14 16-2-2-16 14 8z' fill='none' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E");animation:drift 24s linear infinite}
+.paused .art::after{animation-play-state:paused}
+@keyframes drift{to{background-position:80px 160px}}
+.clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.shade{position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.65))}
+.meta{position:absolute;left:14px;right:84px;bottom:18px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.meta p{margin:4px 0 6px}.snd{font-size:13px;opacity:.9}
+.rail{position:absolute;right:8px;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.rail button{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#fff;gap:2px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.rail .ic{width:34px;height:34px;transition:transform .15s}
+.rail button:active .ic{transform:scale(.82)}
+.rail .on .ic{fill:var(--rose);stroke:var(--rose);animation:pop .35s}
+.rail .sv.on .ic{fill:var(--gold);stroke:var(--gold)}
+@keyframes pop{50%{transform:scale(1.35)}}
+.av{position:relative;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--teal));border:2px solid #fff;font:700 20px "Reem Kufi",sans-serif;display:grid!important;place-items:center;margin-bottom:8px;color:#14102b!important}
+.av i{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:var(--rose);color:#fff;font:700 14px/20px sans-serif;font-style:normal;text-align:center}
+.prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2)}
+.prog i{display:block;height:100%;width:0;background:var(--gold);animation:fill 14s linear infinite;animation-play-state:paused}
+.active:not(.paused) .prog i{animation-play-state:running}
+@keyframes fill{to{width:100%}}
+.burst{position:fixed;font-size:84px;pointer-events:none;transform:translate(-50%,-50%);animation:burst .75s ease-out forwards;z-index:40;color:var(--rose)}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}60%{transform:translate(-50%,-90%) scale(1.2);opacity:1}100%{transform:translate(-50%,-140%) scale(1);opacity:0}}
+.empty{display:grid;place-items:center;height:100%;text-align:center;padding:30px;color:var(--mut)}
+.empty h2{color:var(--tx);margin-bottom:6px}
+.btn{background:linear-gradient(90deg,var(--teal),var(--gold));color:#14102b;font-weight:700;padding:10px 18px;border-radius:12px}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--tx)}
+.btn.danger{background:var(--rose);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.card{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;color:#fff;text-align:left;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;--a:var(--gold);--b:var(--rose)}
+.card .art{border-radius:inherit}.card>*:not(.art){position:relative}
+.badge{background:var(--rose);color:#fff;font:700 11px sans-serif;padding:2px 7px;border-radius:6px}
+.card .badge{position:absolute;top:8px;left:8px}.card small{opacity:.9}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.row .dot{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--teal));display:grid;place-items:center;color:#14102b;font-weight:700;flex:none}
+.mut{color:var(--mut)}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end}
+.sheet{width:100%;max-height:78%;background:var(--surf);border-radius:20px 20px 0 0;padding:16px;overflow:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet h3{margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.cm{padding:8px 0;border-bottom:1px solid var(--line)}.cm b{margin-right:6px}
+.inp{display:flex;gap:8px;margin-top:10px}
+input[type=text],input[type=number]{flex:1;background:rgba(127,127,160,.16);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--tx);font:inherit;min-width:0}
+.ovl{position:absolute;inset:0;z-index:30;background:#000;color:#fff;overflow:hidden}
+.ovl>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.x{position:absolute;top:12px;right:12px;z-index:3;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center}
+.hd{position:absolute;top:12px;left:12px;right:60px;z-index:3;display:flex;align-items:center;gap:8px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.chat{position:absolute;left:12px;right:70px;bottom:78px;max-height:34%;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;z-index:3;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.chat div{background:rgba(0,0,0,.35);padding:3px 9px;border-radius:12px;align-self:flex-start;font-size:14px}
+.chat b{color:var(--gold)}
+.bar{position:absolute;left:12px;right:12px;bottom:14px;z-index:3;display:flex;gap:8px;align-items:center}
+.bar .rb{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;flex:none}
+.fl{position:absolute;bottom:80px;right:20px;font-size:30px;animation:fl 2.2s ease-out forwards;z-index:3;pointer-events:none}
+@keyframes fl{to{transform:translateY(-300px);opacity:0}}
+#cmsg{position:absolute;top:40%;left:24px;right:24px;text-align:center;z-index:3}
+.modes{position:absolute;bottom:130px;left:0;right:0;display:flex;justify-content:center;gap:20px;z-index:3}
+.modes button{font-weight:700;opacity:.6;padding-bottom:3px;border-bottom:2px solid transparent}.modes button.on{opacity:1;border-color:var(--gold)}
+#shutter{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);width:76px;height:76px;border-radius:50%;border:5px solid #fff;z-index:3;display:grid;place-items:center}
+#shutter::after{content:"";width:52px;height:52px;border-radius:50%;background:var(--rose);transition:.2s}
+#shutter.on::after{width:28px;height:28px;border-radius:8px}
+#post{position:absolute;left:0;right:0;bottom:0;z-index:4;background:rgba(20,16,43,.92);padding:16px;display:flex;flex-direction:column;gap:10px}
+.toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:20px;z-index:60;font-size:14px;max-width:88%;text-align:center;animation:up .2s ease-out}
+.gate{position:absolute;inset:0;z-index:70;background:var(--bg);display:grid;place-items:center;padding:28px;text-align:center}
+.gate svg.logo{width:92px;height:92px;margin-bottom:8px}
+.prof{text-align:center;padding:10px 0 6px}.prof .dot{width:76px;height:76px;font-size:32px;margin:0 auto 8px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--teal));display:grid;place-items:center;color:#14102b;font-family:"Reem Kufi",sans-serif}
+.stats{display:flex;justify-content:center;gap:28px;margin:10px 0 14px}.stats b{display:block;font-size:18px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+@media (min-width:481px){#app{border-inline:1px solid var(--line)}}
+</style></head>
+<body>
+<div id="app">
+ <div id="main">
+  <div class="top" id="top"><button data-t="following">Following</button><button data-t="foryou" class="on">For you</button></div>
+  <section class="view feed" id="feed" aria-label="Video feed"></section>
+  <section class="view pad" id="live" hidden></section>
+  <section class="view pad" id="inbox" hidden></section>
+  <section class="view pad" id="me" hidden></section>
+ </div>
+ <nav id="nav"></nav>
+ <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet"></div></div>
+ <div class="ovl" id="room" hidden></div>
+ <div class="ovl" id="cam" hidden>
+  <video id="cv" playsinline muted autoplay></video><p id="cmsg"></p>
+  <button class="x" id="camx" aria-label="Close"></button>
+  <div class="hd" id="clive" hidden><span class="badge">LIVE</span><span id="cview"></span></div>
+  <div class="chat" id="cchat"></div>
+  <div class="modes"><button data-m="rec" class="on">Record</button><button data-m="live">Go live</button></div>
+  <button id="shutter" aria-label="Start"></button>
+  <div id="post" hidden><input type="text" id="pcap" maxlength="100" placeholder="Write a caption"><div style="display:flex;gap:8px"><button class="btn ghost" id="retake">Retake</button><button class="btn" id="pbtn" style="flex:1">Post</button></div></div>
+ </div>
+ <div class="gate" id="gate" hidden>
+  <div>
+   <svg class="logo" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ec4b6"/><stop offset="1" stop-color="#f2b84b"/></linearGradient></defs><rect x="22" y="22" width="56" height="56" rx="6" fill="url(#g)"/><rect x="22" y="22" width="56" height="56" rx="6" fill="url(#g)" transform="rotate(45 50 50)"/><text x="50" y="64" text-anchor="middle" font-size="42" font-family="Reem Kufi,serif" font-weight="700" fill="#14102b">و</text></svg>
+   <h1 style="font-size:34px">AlWaziri</h1><p class="mut" style="margin:4px 0 18px">الوزيري · short videos, live rooms</p>
+   <p>Enter your birth year to continue.</p>
+   <div class="inp" style="justify-content:center"><input type="number" id="yr" min="1900" max="2026" placeholder="Birth year" style="max-width:150px;flex:none"><button class="btn" id="go">Continue</button></div>
+   <p id="gmsg" style="margin-top:12px;color:var(--rose)"></p>
+  </div>
+ </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>',comment:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l2-5.2a8.4 8.4 0 1 1 16-4.3z"/>',save:'<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',flag:'<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>',plus:'<path d="M12 5v14M5 12h14"/>',home:'<path d="M3 11l9-8 9 8M5 9.5V21h14V9.5"/>',live:'<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19a10 10 0 0 1 0-14"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',gift:'<path d="M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+$('#camx').innerHTML=ic('close');
+const st={get(k,d){try{const v=localStorage.getItem('az_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('az_'+k,JSON.stringify(v))}catch(e){}}};
+const S={liked:st.get('liked',[]),saved:st.get('saved',[]),following:st.get('following',[]),blocked:st.get('blocked',[]),age:st.get('age',null)};
+const persist=()=>{for(const k in S)st.set(k,S[k])};
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n);
+const V=[
+{id:1,u:'Layla Noor',h:'laylanoor',c:'Sunrise over the old souk. Tea first, plans later.',s:'Souk Morning – Layla Noor',a:'#f2b84b',b:'#ff5d73',l:48200,m:312},
+{id:2,u:'Omar Beats',h:'omarbeats',c:'Oud meets lo-fi drums. Headphones on.',s:'Oud Drift – Omar Beats',a:'#2ec4b6',b:'#7b5cff',l:91800,m:845},
+{id:3,u:'Sara Draws',h:'saradraws',c:'Your name in thuluth, drawn in 30 seconds.',s:'Ink Rain – Sara Draws',a:'#ff5d73',b:'#f2b84b',l:23400,m:190},
+{id:4,u:'Karim Fit',h:'karimfit',c:'Ten-minute morning routine, no equipment.',s:'Sunrise Run – Karim Fit',a:'#7b5cff',b:'#2ec4b6',l:15700,m:97},
+{id:5,u:'Nadia Cooks',h:'nadiacooks',c:'Knafeh with a crunchy top. Save this one.',s:'Kitchen Hum – Nadia Cooks',a:'#f2b84b',b:'#2ec4b6',l:120500,m:1320},
+{id:6,u:'Zain Travels',h:'zaintravels',c:'Wadi Rum after sunset. No filter needed.',s:'Desert Wind – Zain Travels',a:'#ff8a4b',b:'#7b5cff',l:67300,m:402}];
+const SEED=[['Huda','This is beautiful.'],['Yusuf','Mashallah, more please.'],['Rana','Sent this to my whole family.']];
+const C={};V.forEach(v=>C[v.id]=SEED.slice());
+let tab='foryou',view='feed',lastTap=0,tapT=null,lastC=0;
+
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#app').append(t);setTimeout(()=>t.remove(),2400)}
+const cnt=(v,k)=>k==='l'?v.l+(S.liked.includes(v.id)?1:0):v.m+(v.add||0);
+const rail=v=>`<button class="av" data-act="follow" aria-label="Follow ${esc(v.u)}">${esc(v.u[0])}<i>${S.following.includes(v.h)?'✓':'+'}</i></button>
+<button data-act="like" class="${S.liked.includes(v.id)?'on':''}" aria-label="Like">${ic('heart')}<span>${fmt(cnt(v,'l'))}</span></button>
+<button data-act="comment" aria-label="Comments">${ic('comment')}<span>${fmt(cnt(v,'m'))}</span></button>
+<button data-act="save" class="sv ${S.saved.includes(v.id)?'on':''}" aria-label="Save">${ic('save')}<span>Save</span></button>
+<button data-act="share" aria-label="Share">${ic('share')}<span>Share</span></button>
+<button data-act="report" aria-label="Report">${ic('flag')}</button>`;
+const clip=v=>`<article class="clip" data-id="${v.id}" style="--a:${v.a};--b:${v.b}"><div class="art"></div>${v.url?`<video src="${v.url}" loop playsinline></video>`:''}<div class="shade"></div>
+<div class="meta"><b>@${esc(v.h)}</b><p>${esc(v.c)}</p><span class="snd">♪ ${esc(v.s)}</span></div><div class="rail">${rail(v)}</div><div class="prog"><i></i></div></article>`;
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target,vd=c.querySelector('video');if(e.isIntersecting){c.classList.add('active');if(vd&&!c.classList.contains('paused'))vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{})})}else{c.classList.remove('active');if(vd)vd.pause()}}),{root:$('#feed'),threshold:.7});
+function renderFeed(){
+ const list=V.filter(v=>!S.blocked.includes(v.h)&&(tab!=='following'||S.following.includes(v.h)));
+ const f=$('#feed');f.innerHTML=list.length?list.map(clip).join(''):`<div class="empty"><div><h2>${tab==='following'?'No one here yet':'You’ve seen everything'}</h2><p>${tab==='following'?'Follow creators on For you and their videos appear here.':'Check back soon for new videos.'}</p></div></div>`;
+ f.scrollTop=0;f.querySelectorAll('.clip').forEach(c=>io.observe(c));
+}
+$('#feed').addEventListener('click',e=>{
+ const c=e.target.closest('.clip');if(!c)return;const v=V.find(x=>x.id==c.dataset.id),b=e.target.closest('[data-act]');
+ if(b){act(b.dataset.act,v,c);return}
+ const now=Date.now();
+ if(now-lastTap<300){clearTimeout(tapT);lastTap=0;if(!S.liked.includes(v.id))act('like',v,c);burst(e.clientX,e.clientY);return}
+ lastTap=now;tapT=setTimeout(()=>{c.classList.toggle('paused');const vd=c.querySelector('video');if(vd)c.classList.contains('paused')?vd.pause():vd.play()},300);
+});
+function burst(x,y){const d=document.createElement('div');d.className='burst';d.textContent='♥';d.style.left=x+'px';d.style.top=y+'px';document.body.append(d);setTimeout(()=>d.remove(),800)}
+const tog=(a,x)=>{const i=a.indexOf(x);i<0?a.push(x):a.splice(i,1)};
+function act(a,v,c){
+ if(a==='like'){tog(S.liked,v.id)}
+ else if(a==='save'){tog(S.saved,v.id);toast(S.saved.includes(v.id)?'Saved to your profile.':'Removed from saved.')}
+ else if(a==='follow'){if(v.h==='you')return;tog(S.following,v.h);toast(S.following.includes(v.h)?`Following @${v.h}`:`Unfollowed @${v.h}`)}
+ else if(a==='comment')return openComments(v,c);
+ else if(a==='share')return openShare(v);
+ else if(a==='report')return openReport(v);
+ persist();c.querySelector('.rail').innerHTML=rail(v);
+}
+function sheet(title,node){const s=$('#sheet');s.innerHTML='';const h=document.createElement('h3');const t=document.createElement('span');t.textContent=title;const x=document.createElement('button');x.innerHTML=ic('close');x.setAttribute('aria-label','Close');x.onclick=closeSheet;h.append(t,x);s.append(h,node);$('#scrim').hidden=false}
+function closeSheet(){$('#scrim').hidden=true}
+$('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
+function addLine(log,n,t,cls){const d=document.createElement('div');if(cls)d.className=cls;const b=document.createElement('b');b.textContent=n+' ';d.append(b,document.createTextNode(t));log.append(d);while(log.children.length>40)log.firstChild.remove();log.scrollTop=log.scrollHeight}
+function openComments(v,c){
+ const w=document.createElement('div'),l=document.createElement('div');
+ C[v.id].forEach(([n,t])=>addLine(l,n,t,'cm'));
+ const f=document.createElement('div');f.className='inp';const i=document.createElement('input');i.type='text';i.maxLength=140;i.placeholder='Add a comment';i.setAttribute('aria-label','Comment');
+ const b=document.createElement('button');b.className='btn';b.textContent='Post';
+ const send=()=>{const t=i.value.replace(/[\u0000-\u001f]/g,' ').trim();if(!t)return;if(Date.now()-lastC<2000){toast('Wait a moment before commenting again.');return}lastC=Date.now();C[v.id].push(['You',t]);v.add=(v.add||0)+1;addLine(l,'You',t,'cm');i.value='';c.querySelector('.rail').innerHTML=rail(v)};
+ b.onclick=send;i.onkeydown=e=>{if(e.key==='Enter')send()};f.append(i,b);w.append(l,f);sheet(`${fmt(cnt(v,'m'))} comments`,w);
+}
+function menu(items){const w=document.createElement('div');items.forEach(([t,fn])=>{const b=document.createElement('button');b.className='row';b.textContent=t;b.onclick=fn;w.append(b)});return w}
+function openShare(v){
+ const url=location.href.split('#')[0]+'#v'+v.id;
+ sheet('Share',menu([['Copy link',async()=>{try{await navigator.clipboard.writeText(url);toast('Link copied.')}catch(e){toast('Copy isn’t available here.')}closeSheet()}],['Share with another app',async()=>{try{await navigator.share({title:'AlWaziri',text:v.c,url})}catch(e){toast('Sharing was cancelled or isn’t supported.')}closeSheet()}],['Report this video',()=>openReport(v)]]));
+}
+function openReport(v){
+ const done=m=>{closeSheet();toast(m)};
+ sheet('Report or block',menu([...['Spam or scams','Harassment or hate','Nudity or sexual content','Violence or dangerous acts','Under-13 user'].map(r=>[r,()=>done('Report sent. We’ll review it.')]),[`Block @${v.h}`,()=>{if(v.h==='you')return;S.blocked.push(v.h);persist();closeSheet();renderFeed();toast(`Blocked @${v.h}`)}]]));
+}
+
+/* nav & views */
+const NAV=[['feed','home','Home'],['live','live','Live'],['cam','plus',''],['inbox','inbox','Inbox'],['me','user','Me']];
+$('#nav').innerHTML=NAV.map(([k,i,l])=>k==='cam'?`<button data-v="cam" aria-label="Create"><span class="mk">${ic('plus')}</span></button>`:`<button data-v="${k}">${ic(i)}<span>${l}</span></button>`).join('');
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)b.dataset.v==='cam'?openCam('rec'):show(b.dataset.v)});
+function show(n){
+ view=n;['feed','live','inbox','me'].forEach(k=>$('#'+k).hidden=k!==n);$('#top').hidden=n!=='feed';
+ document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===n));
+ if(n!=='feed')document.querySelectorAll('.clip video').forEach(v=>v.pause());
+ ({live:renderLive,inbox:renderInbox,me:renderMe})[n]?.();
+}
+$('#top').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;document.querySelectorAll('#top button').forEach(x=>x.classList.toggle('on',x===b));renderFeed()});
+
+/* live */
+const R=[{h:'Nadia Cooks',t:'Knafeh from scratch',v:1240,a:'#f2b84b',b:'#ff5d73'},{h:'Omar Beats',t:'Oud and lo-fi session',v:860,a:'#2ec4b6',b:'#7b5cff'},{h:'Sara Draws',t:'Calligraphy: your name',v:2100,a:'#ff5d73',b:'#f2b84b'},{h:'Karim Fit',t:'Morning mobility class',v:540,a:'#7b5cff',b:'#2ec4b6'}];
+const NM=['Huda','Yusuf','Mariam','Zain','Rana','Tariq'],MG=['This is beautiful','Hello from Amman','Can you show that again?','Mashallah','Love this energy','Just followed','Turn the music up'];
+function renderLive(){
+ const el=$('#live');el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:24px">Live now</h2><button class="btn" id="golive">Go live</button></div><div class="grid">${R.filter(r=>!S.blocked.includes(r.h.toLowerCase().replace(' ',''))).map((r,i)=>`<button class="card" data-r="${i}" style="--a:${r.a};--b:${r.b}"><div class="art"></div><span class="badge">LIVE</span><b>${esc(r.h)}</b><small>${esc(r.t)}</small><small>${fmt(r.v)} watching</small></button>`).join('')}</div>`;
+ $('#golive').onclick=()=>openCam('live');
+ el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openRoom(R[b.dataset.r]));
+}
+let simT=null;
+function sim(log,cnt,base){let n=base;cnt.textContent=fmt(n)+' watching';return setInterval(()=>{n=Math.max(1,n+Math.round((Math.random()-.4)*20));cnt.textContent=fmt(n)+' watching';addLine(log,NM[Math.random()*NM.length|0],MG[Math.random()*MG.length|0])},2200)}
+function openRoom(r){
+ const el=$('#room');el.hidden=false;el.style.cssText=`--a:${r.a};--b:${r.b}`;
+ el.innerHTML=`<div class="art"></div><div class="hd"><span class="av" style="width:40px;height:40px;margin:0;font-size:18px">${esc(r.h[0])}</span><div><b>${esc(r.h)}</b><br><small id="rc"></small></div><span class="badge">LIVE</span></div><button class="x" id="rx" aria-label="Leave">${ic('close')}</button><div class="chat" id="rchat"></div><div class="bar"><input type="text" id="ri" maxlength="140" placeholder="Say something" aria-label="Chat"><button class="rb" id="rs" aria-label="Send">${ic('send')}</button><button class="rb" id="rg" aria-label="Send a lantern">${ic('gift')}</button><button class="rb" id="rh" aria-label="Send a heart">${ic('heart')}</button><button class="rb" id="rf" aria-label="Report">${ic('flag')}</button></div>`;
+ const log=$('#rchat');simT=sim(log,$('#rc'),r.v);
+ const fl=e=>{const s=document.createElement('span');s.className='fl';s.textContent=e;s.style.right=(14+Math.random()*50)+'px';el.append(s);setTimeout(()=>s.remove(),2300)};
+ const send=()=>{const i=$('#ri'),t=i.value.replace(/[\u0000-\u001f]/g,' ').trim();if(!t)return;if(Date.now()-lastC<1000)return;lastC=Date.now();addLine(log,'You',t);i.value=''};
+ $('#rs').onclick=send;$('#ri').onkeydown=e=>{if(e.key==='Enter')send()};
+ $('#rh').onclick=()=>fl('❤️');$('#rg').onclick=()=>{fl('🏮');addLine(log,'You','sent a lantern')};
+ $('#rf').onclick=()=>openReport({h:r.h.toLowerCase().replace(' ','')});
+ el.querySelector('.art').onclick=()=>fl('❤️');
+ $('#rx').onclick=()=>{clearInterval(simT);el.hidden=true;el.innerHTML=''};
+}
+
+/* camera */
+const cv=$('#cv');let stream=null,rec=null,chunks=[],cmode='rec',blobUrl=null,liveT=null,recTO=null;
+function setMode(m){cmode=m;document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
+document.querySelector('.modes').onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!liveT&&!(rec&&rec.state==='recording'))setMode(b.dataset.m)};
+async function openCam(m){
+ $('#cam').hidden=false;setMode(m);$('#cmsg').textContent='';
+ try{if(!navigator.mediaDevices?.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});cv.srcObject=stream;cv.muted=true;cv.play().catch(()=>{})}
+ catch(e){$('#cmsg').textContent='Camera or microphone is blocked. Allow access in your browser or app settings, then try again.'}
+}
+function stopLive(){clearInterval(liveT);liveT=null;$('#clive').hidden=true;$('#cchat').innerHTML='';$('#shutter').classList.remove('on')}
+function closeCam(){stopLive();clearTimeout(recTO);if(rec&&rec.state==='recording'){rec.onstop=null;rec.stop()}rec=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;cv.srcObject=null;cv.removeAttribute('src');cv.load();$('#post').hidden=true;$('#shutter').hidden=false;$('#shutter').classList.remove('on');$('#cam').hidden=true}
+$('#camx').onclick=closeCam;
+$('#shutter').onclick=()=>{
+ if(!stream){toast('Allow camera access first.');return}
+ if(cmode==='live'){
+  if(liveT){stopLive();toast('Live ended.');return}
+  $('#clive').hidden=false;$('#shutter').classList.add('on');liveT=sim($('#cchat'),$('#cview'),1);toast('Live preview started. Viewers need a streaming server to join.');return}
+ if(rec&&rec.state==='recording'){rec.stop();return}
+ if(!window.MediaRecorder){toast('Recording isn’t supported on this device.');return}
+ chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ rec.onstop=()=>{clearTimeout(recTO);blobUrl=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||'video/webm'}));cv.srcObject=null;cv.src=blobUrl;cv.muted=false;cv.loop=true;cv.play().catch(()=>{});$('#post').hidden=false;$('#shutter').hidden=true;$('#shutter').classList.remove('on')};
+ rec.start();$('#shutter').classList.add('on');recTO=setTimeout(()=>rec&&rec.state==='recording'&&rec.stop(),60000);
+};
+$('#retake').onclick=()=>{cv.removeAttribute('src');cv.srcObject=stream;cv.muted=true;cv.play().catch(()=>{});$('#post').hidden=true;$('#shutter').hidden=false};
+$('#pbtn').onclick=()=>{
+ const cap=$('#pcap').value.replace(/[\u0000-\u001f]/g,' ').trim()||'New video';
+ V.unshift({id:Date.now(),u:'You',h:'you',c:cap,s:'Original sound – you',a:'#2ec4b6',b:'#f2b84b',l:0,m:0,url:blobUrl});C[V[0].id]=[];
+ $('#pcap').value='';const u=blobUrl;cv.removeAttribute('src');closeCam();blobUrl=u;tab='foryou';document.querySelectorAll('#top button').forEach(x=>x.classList.toggle('on',x.dataset.t==='foryou'));show('feed');renderFeed();toast('Posted.');
+};
+
+/* inbox & me */
+function renderInbox(){
+ const notif=(window.Notification&&Notification.permission);
+ $('#inbox').innerHTML=`<h2 style="font-size:24px;margin-bottom:8px">Inbox</h2>${notif!=='granted'?`<button class="btn" id="pn" style="margin:8px 0 12px">Turn on notifications</button>`:''}${['Layla Noor liked your video.','Omar Beats started following you.','Nadia Cooks is live now.'].map(t=>`<div class="row"><span class="dot">${t[0]}</span><span>${t}</span></div>`).join('')}`;
+ const b=$('#pn');if(b)b.onclick=async()=>{try{const p=await Notification.requestPermission();toast(p==='granted'?'Notifications are on.':'Notifications stay off.');renderInbox()}catch(e){toast('Notifications aren’t available here.')}};
+}
+function confirmDlg(title,body,ok,fn){const w=document.createElement('div');w.innerHTML=`<p class="mut" style="margin-bottom:14px">${esc(body)}</p>`;const r=document.createElement('div');r.style.cssText='display:flex;gap:8px';const a=document.createElement('button');a.className='btn ghost';a.textContent='Cancel';a.style.flex='1';a.onclick=closeSheet;const b=document.createElement('button');b.className='btn danger';b.textContent=ok;b.style.flex='1';b.onclick=()=>{closeSheet();fn()};r.append(a,b);w.append(r);sheet(title,w)}
+function renderMe(){
+ $('#me').innerHTML=`<div class="prof"><div class="dot">و</div><h2>You</h2><p class="mut">@guest</p></div><div class="stats"><div><b>${S.following.length}</b><span class="mut">Following</span></div><div><b>${S.liked.length}</b><span class="mut">Liked</span></div><div><b>${S.saved.length}</b><span class="mut">Saved</span></div></div>
+ <button class="row" data-s="blocked">Blocked accounts (${S.blocked.length})</button><button class="row" data-s="privacy">Privacy policy</button><button class="row" data-s="terms">Terms of use</button><button class="row" data-s="del" style="color:var(--rose)">Delete account</button>`;
+ $('#me').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
+  if(k==='blocked'){if(!S.blocked.length)return toast('You haven’t blocked anyone.');S.blocked=[];persist();renderFeed();renderMe();toast('Unblocked everyone.')}
+  else if(k==='del')confirmDlg('Delete account','This permanently removes your profile, likes, saves, and follows. This can’t be undone.','Delete',()=>{try{localStorage.clear()}catch(e){}S.liked=[];S.saved=[];S.following=[];S.blocked=[];S.age=null;V.splice(0,V.length,...V.filter(v=>!v.url));renderFeed();show('feed');$('#gate').hidden=false;toast('Account deleted.')});
+  else toast('Link your hosted '+(k==='privacy'?'privacy policy':'terms')+' URL here before release.')};
+}
+
+/* age gate */
+function gate(){$('#gate').hidden=!!S.age}
+$('#go').onclick=()=>{const y=+$('#yr').value,age=new Date().getFullYear()-y;if(!y||y<1900||y>new Date().getFullYear()){$('#gmsg').textContent='Enter a valid birth year.';return}
+ if(age<13){$('#gmsg').textContent='AlWaziri is for people 13 and older.';return}S.age=y;persist();$('#gate').hidden=true};
+gate();show('feed');renderFeed();
+</script>
+</body></html>

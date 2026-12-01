@@ -6,7 +6,7 @@
     "sync": "npm run build && npx cap sync",
     "android": "npx cap open android",
     "ios": "npx cap open ios",
-    "build": "esbuild src/backend.js --bundle --minify --format=iife --outfile=www/backend.js"
+    "build": "mkdir -p www && cp index.html i18n.js az-integration.js firebase-config.js www/ && esbuild backend.js --bundle --minify --format=iife --outfile=www/backend.js"
   },
   "dependencies": {
     "@capacitor/android": "^6.0.0",

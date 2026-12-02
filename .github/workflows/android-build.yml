@@ -52,4 +52,3 @@ jobs:
         with:
           name: AlWaziri-Android-APK
           path: android/app/build/outputs/apk/debug/*.apk
-

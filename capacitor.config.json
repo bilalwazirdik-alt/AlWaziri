@@ -1,0 +1,7 @@
+
+{
+  "appId": "com.alwaziri.app",
+  "appName": "AlWaziri",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
